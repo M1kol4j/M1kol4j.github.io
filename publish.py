@@ -412,6 +412,10 @@ class Project:
                 out.append(html_block(run_card(t.content)))
                 i += 1
                 continue
+            if t.type == 'fence' and t.info.strip().split()[:1] == ['runlog']:
+                out.append(html_block(self.runlog(t.content)))
+                i += 1
+                continue
             if t.type == 'inline':
                 self.inline(t.children or [])
             out.append(t)
@@ -431,6 +435,27 @@ class Project:
                 c.attrSet('href', '#')
                 c.attrSet('data-asset-link', self.file(p))
                 c.attrSet('data-name', p.name)
+
+    def runlog(self, src):
+        """A ```runlog``` block: the run's log, content/runlogs/<name>.md (or file:), as a card."""
+        f = parse_block(src)
+        name = f.get('name')
+        if not name:
+            die(f'{self.where()}: a runlog block needs name:')
+        ref = f.get('file') or f'../runlogs/{name}.md'
+        if not (self.dir / ref).is_file():
+            die(f'{self.where()}: no run log {ref}: make runlog writes it')
+        text = re.sub(r'<!--.*?-->\n?', '', self.path(ref).read_text(encoding='utf-8'), flags=re.S)
+        text = re.sub(r'\A\s*# [^\n]*\n', '', text)
+        times = [float(x) for x in re.findall(r'^- \*\*t = (-?[\d.]+)', text, re.M)]
+        status = (f'{len(times)} entr{"y" if len(times) == 1 else "ies"}, to t = {max(times):g}' if times else 'no entries')
+        title = (f'<span class="spec-label">Run log</span><code class="spec-name">{esc(name)}</code>'
+                 f'<span class="spec-status">{status}</span>')
+        body = f'<div class="runlog-body">{MD.render(text)}</div>'
+        rid = 'log-' + re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+        if f.get('collapsed', '').lower() in ('yes', 'true', '1', 'y'):
+            return f'<details class="spec runlog" id="{rid}"><summary class="spec-head">{title}</summary>{body}</details>'
+        return f'<section class="spec runlog" id="{rid}"><header class="spec-head">{title}</header>{body}</section>'
 
     def number(self):
         self.nfig += 1

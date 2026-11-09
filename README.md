@@ -83,6 +83,30 @@ while a run goes on (status, switched on, the Data box) in every run block of
 `content/*/index.md` and adds the folded source run of an extension; everything
 typed by hand stays.
 
+## Run logs
+
+A ```` ```runlog ```` block shows a run's change log as a card:
+
+    ```runlog
+    name: stellar.6k          # content/runlogs/stellar.6k.md
+    collapsed: yes            # optional: folded
+    ```
+
+The log is a markdown list in `content/runlogs/<run>.md`, one entry per line
+starting with `**t = <time>**`. `make runlog` (and `make refresh` / `make publish`)
+adds the new events of every run named in a block, found by the Dispatch-Bifrost
+tool `experiments/photo_tr/utils/runlog.py` (`RUNLOG` in the Makefile) in the
+`params.nml` each snapshot keeps: every restart with its binary hash and the
+namelist values that changed (refinement on, finest level, cadence, MPI layout,
+modules on or off), and the birth of a refinement band. New entries go in by
+time; nothing already in the file is changed, so entries can be reworded,
+deleted or added by hand (a changed input table under the same file name, the
+reason for a restart). The closing comment lists the events written once, so a
+deleted entry does not come back.
+
+    make runlog                   # every log named on a page
+    make runlog RUN=spicules      # that run only
+
 ## How the protection works
 
 Each project has a random 256-bit content key. Every file of the project is

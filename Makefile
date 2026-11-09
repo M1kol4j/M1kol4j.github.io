@@ -8,15 +8,18 @@
 #   make rekey P=dynamo          new content key: revokes remembered keys and share links
 #   make spec [RUN=stellar.12k]  print a run block for a page, filled by RUNSPEC (photo_tr utils/runspec.py in Dispatch-Bifrost)
 #                                from the run's namelists and snapshots; without RUN the blank template
-#   make refresh                 update status, snapshots, aux and sizes in every run card (publish does it too)
+#   make refresh                 update status, snapshots, aux and sizes in every run card, and the run logs (publish does it too)
+#   make runlog [RUN=stellar.6k] add new events to content/runlogs/<run>.md for every ```runlog``` block (or that run),
+#                                by RUNLOG (photo_tr utils/runlog.py); lines already in a log stay as they are
 #   make clean                   remove _site/ and the movie cache
 
 PY   ?= python3
 PORT ?= 8000
 DATA ?= /mn/stornext/d9/data/mikolajs/Dispatch/dispatch-bifrost/experiments/photo_tr/data
 RUNSPEC ?= /mn/stornext/d9/data/mikolajs/Dispatch/dispatch-bifrost/experiments/photo_tr/utils/runspec.py
+RUNLOG  ?= $(dir $(RUNSPEC))runlog.py
 
-.PHONY: help build serve publish link passwd rekey spec refresh clean
+.PHONY: help build serve publish link passwd rekey spec refresh runlog clean
 help:
 	@sed -n '1,/^$$/p' Makefile | sed 's/^# \{0,1\}//'
 build:
@@ -36,7 +39,9 @@ rekey:
 	$(PY) publish.py rekey $(P)
 spec:
 	@$(PY) $(RUNSPEC) --data $(DATA) $(if $(RUN),--format pages $(RUN),--template)
-refresh:
+refresh: runlog
 	@if [ -f $(RUNSPEC) ]; then $(PY) $(RUNSPEC) --data $(DATA) --refresh $(wildcard content/*/index.md); else echo 'no $(RUNSPEC): run cards not refreshed'; fi
+runlog:
+	@if [ -f $(RUNLOG) ]; then $(PY) $(RUNLOG) --data $(DATA) $(if $(RUN),$(RUN) -o content/runlogs/$(RUN).md,--pages $(wildcard content/*/index.md) --out-dir content/runlogs); else echo 'no $(RUNLOG): run logs not updated'; fi
 clean:
 	rm -rf _site _site.tmp content/.cache

@@ -193,3 +193,12 @@ details.spec:not([open]) { padding-bottom: 16px; }
 .spec-top { margin-top: 12px !important; font-size: .92rem !important; }
 .spec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px 30px; margin-top: 16px; }
 .spec-sec h4 { margin: 0 0 6px; font-size: .7rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+.runlog-body { margin-top: 14px; font-size: .86rem; line-height: 1.5; }
+.runlog-body ul { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+.runlog-body li { position: relative; margin: 0 0 9px; overflow-wrap: anywhere; }
+.runlog-body li::before { content: ""; position: absolute; left: -21px; top: .48em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.runlog-body li li::before { display: none; }
+.runlog-body li ul { border-left: 0; padding-left: 14px; margin-top: 4px; list-style: disc; }
+.runlog-body strong { font-variant-numeric: tabular-nums; }
+.runlog-body p { margin: 0 0 8px; }
+.runlog-body code { font-size: .92em; }
