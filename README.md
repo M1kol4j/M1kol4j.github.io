@@ -34,7 +34,9 @@ content/
 Front matter: `title` and `summary` are public (index card and lock screen);
 `subtitle`, `tags` and `authors` are encrypted with the page; `draft: true`
 lists the project as "in preparation"; `updated` overrides the date, which is
-otherwise the newest file of the project.
+otherwise the newest file of the project; `commits` (a URL ending in `/commit/`)
+turns every inline code span that is a commit hash, `` `942fbe5700` ``, into a link
+to that commit, in the text, the headings and the captions.
 
 A paragraph holding only an image becomes a numbered figure, its alt text the
 caption. Movies (`.mp4 .mov .webm .mkv .avi`) use the same syntax and are

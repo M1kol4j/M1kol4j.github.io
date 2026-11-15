@@ -333,6 +333,19 @@ def is_local(ref):
     return bool(ref) and not re.match(r'^([a-z][a-z0-9+.-]*:|#|/)', ref, re.I)
 
 
+COMMIT = re.compile(r'(<a\b[^>]*>)?<code>([0-9a-f]{7,40})</code>')
+
+
+def link_commits(text, base):
+    """Inline code that is a commit hash becomes a link to base + hash; one already in a link stays."""
+    def sub(m):
+        if m.group(1):
+            return m.group(0)
+        return (f'<a class="commit" href="{esc(base)}{m.group(2)}" target="_blank" rel="noopener">'
+                f'<code>{m.group(2)}</code></a>')
+    return COMMIT.sub(sub, text)
+
+
 class Project:
     def __init__(self, slug, keyring):
         self.slug, self.dir = slug, CONTENT / slug
@@ -420,7 +433,8 @@ class Project:
                 self.inline(t.children or [])
             out.append(t)
             i += 1
-        return MD.renderer.render(out, MD.options, env)
+        text = MD.renderer.render(out, MD.options, env)
+        return link_commits(text, self.meta['commits']) if self.meta.get('commits') else text
 
     def inline(self, children):
         """Images and links inside running text: point them at sealed assets."""
