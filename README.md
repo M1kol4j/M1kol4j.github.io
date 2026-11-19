@@ -57,6 +57,19 @@ A comparison of two images or two movies of the same size:
     caption: Temperature at z = 2 Mm.
     ```
 
+Several comparisons side by side, in one wide row (one column on a narrow screen),
+are compare blocks separated by lines of `---`:
+
+    ```compare-row
+    a: media/bz.48km.png | 48 km
+    b: media/bz.24km.png | 24 km
+    caption: The first pair.
+    ---
+    a: media/bz.12km.png | 12 km
+    b: media/bz.6km.png  | 6 km
+    caption: The second pair.
+    ```
+
 Movie pairs are stacked into one file, so both halves stay on the same frame.
 Keys in the widget: space play/pause, ←/→ one frame, 1-4 modes, b switch (blink),
 +/- zoom, 0 reset; drag pans when zoomed, ctrl + wheel or pinch zooms.

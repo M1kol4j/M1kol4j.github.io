@@ -421,6 +421,10 @@ class Project:
                 out.append(html_block(self.compare(t.content)))
                 i += 1
                 continue
+            if t.type == 'fence' and t.info.strip().split()[:1] == ['compare-row']:
+                out.append(html_block(self.compare_row(t.content)))
+                i += 1
+                continue
             if t.type == 'fence' and t.info.strip().split()[:1] == ['run']:
                 out.append(html_block(run_card(t.content)))
                 i += 1
@@ -544,6 +548,13 @@ class Project:
         return (f'<figure class="fig cmp" id="fig-{n}" data-date="{date}" data-cmp="{esc(json.dumps(cfg))}">'
                 f'<div class="cmp-stage" style="aspect-ratio:{cfg["w"]}/{cfg["h"]}"></div>'
                 f'{self.caption(n, cap, date[:10])}</figure>')
+
+    def compare_row(self, src):
+        """Compare blocks separated by lines of ---, side by side in one wide row."""
+        parts = [p for p in re.split(r'^---[ \t]*$', src, flags=re.M) if p.strip()]
+        if len(parts) < 2:
+            die(f'{self.where()}: a compare-row block needs two or more compares separated by ---')
+        return '<div class="fig-row">' + ''.join(self.compare(p) for p in parts) + '</div>'
 
     def build(self, out, theme):
         html_body = self.render()

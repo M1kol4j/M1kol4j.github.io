@@ -67,6 +67,9 @@ sub, sup { line-height: 0; }
 /* ---- figures */
 .fig { margin: 2.2em 0 2.6em; scroll-margin-top: 20px; }
 .fig.wide { position: relative; left: 50%; width: min(var(--wide), calc(100vw - 40px)); transform: translateX(-50%); }
+.fig-row { --row: min(var(--wide), calc(100vw - 40px)); width: var(--row); margin: 2.2em 0 2.6em calc(50% - var(--row) / 2);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 28px; align-items: start; }
+.fig-row > .fig { margin: 0 0 1.2em; }
 .media { position: relative; background: var(--soft); border-radius: 8px; overflow: hidden; min-height: 60px; }
 .media img, .media video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .media img { cursor: zoom-in; }
