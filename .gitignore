@@ -4,3 +4,6 @@ content/
 _site/
 _site.tmp/
 __pycache__/
+
+# settings of this machine (see the Makefile)
+local.mk

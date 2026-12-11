@@ -8,9 +8,79 @@ encrypts everything and force-pushes the result as a single commit to the
 `gh-pages` branch, which Pages serves. Old movie versions therefore never pile
 up in the history.
 
+## A site of your own
+
+Anyone can make a site like this one for their own results and plans, on their own
+GitHub account. It takes about ten minutes.
+
+**What you need.** A GitHub account with an SSH key (`ssh -T git@github.com` greets
+you by name), and:
+
+```sh
+python3 -m pip install --user pyyaml markdown-it-py pillow cryptography   # Python 3.9 or newer
+brew install ffmpeg          # for movies only; or: apt / dnf install ffmpeg, module load ffmpeg
+```
+
+Chrome or Chromium is needed only by `entry_pdf.py`, which prints a page section to PDF.
+
+**1. A repository for the site.** On GitHub, make a new, empty, public repository
+(no README). Name it `<user>.github.io` for a site at `https://<user>.github.io`,
+or anything else, `results` say, for `https://<user>.github.io/results`. Public is
+what GitHub Pages needs on a free account, and it is safe here: the repository holds
+only this generator and ciphertext.
+
+**2. The generator.** Copy it into your repository:
+
+```sh
+git clone --single-branch https://github.com/M1kol4j/M1kol4j.github.io.git results
+cd results
+git remote set-url origin git@github.com:<user>/<repository>.git
+git push -u origin master
+```
+
+Later, `git pull https://github.com/M1kol4j/M1kol4j.github.io.git master` brings in
+what changed here.
+
+**3. Content.** `make init` starts `content/` from `example/`: an example report with
+every kind of element (figures, a movie, comparisons, a run card, a run log) and an
+example plan. Set `title`, `tagline` and `url` in `content/site.yml`.
+
+**4. Preview.** `make serve`, then open <http://localhost:8000>. The first build makes
+a random password for every project and a master password for all of them; it prints
+them and keeps them in `content/.secrets.yml`. On a remote machine, forward the port
+first: `ssh -L 8000:localhost:8000 <host>`.
+
+**5. Publish.** `make publish` encrypts the site and pushes it to the `gh-pages` branch.
+Once, on GitHub, open the repository's Settings → Pages, choose *Deploy from a branch*,
+branch `gh-pages`, folder `/ (root)`, and save. The site is up a minute later.
+
+**6. Your own pages.** One folder in `content/` per project, with an `index.md` and its
+media, listed in `content/site.yml`; delete the examples. Send readers the password
+(`make passwd P=<project>` sets it) or a link that needs none (`make link P=<project>`).
+
+**Keep `content/` safe.** It is the only copy of the pages, the passwords and the keys,
+and git ignores it. Back it up. It can be a private repository of its own: its
+`.gitignore` keeps the passwords and keys out, so keep `.secrets.yml` and `.keys.yml`
+somewhere safe as well.
+
+**Run cards from DISPATCH runs.** With a checkout of Dispatch-Bifrost, its photo_tr
+tools write the run cards and run logs from the runs' namelists and snapshots. Name the
+checkout in `local.mk` (git-ignored), and the data directory if the runs are elsewhere:
+
+```make
+DISPATCH = /path/to/dispatch-bifrost
+DATA = /path/to/runs          # default: $(DISPATCH)/experiments/photo_tr/data
+```
+
+Without it, type the run blocks and logs by hand, as in the example.
+
+**Credit.** Pages made from this generator carry a small line under the footer, *Theme
+and idea: M1kol4j*, which links here. Please keep it.
+
 ## Use
 
 ```sh
+make init                     # start content/ from example/ (a new site only)
 make publish                  # build, encrypt, push to gh-pages
 make serve                    # preview on http://localhost:8000
 make link P=dynamo            # share link that opens a project without its password
@@ -83,7 +153,7 @@ output, data (where the snapshots are, how many, MHD, the aux each one holds,
 sizes) and initial condition (model, seed field, corona).
 
 The blocks come from the Dispatch-Bifrost tool `experiments/photo_tr/utils/runspec.py`
-(`RUNSPEC` in the Makefile), which reads the run's `params.nml`, its input
+(`RUNSPEC` in the Makefile, found from `DISPATCH` in `local.mk`), which reads the run's `params.nml`, its input
 `<run>.nml` for what the code does not dump, and its snapshot directories:
 
     make spec RUN=stellar.12k     # the block for a page (a run extended from another

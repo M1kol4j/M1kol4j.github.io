@@ -1,0 +1,4 @@
+# for when content/ becomes its own private repository
+.secrets.yml
+.keys.yml
+.cache/

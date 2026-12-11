@@ -1,0 +1,13 @@
+# Public: the title, tagline, footer and each project's title and summary are readable by anyone.
+title: Results
+tagline: Simulation results shared with collaborators. Each project is encrypted; ask for its password.
+footer: Pages are decrypted in your browser.
+# Where the site is served: https://<user>.github.io for a repository named <user>.github.io,
+# https://<user>.github.io/<repository> for any other name. make link uses it.
+url: https://<user>.github.io/<repository>
+noindex: true                 # robots.txt asks search engines to stay away
+# One folder of content/ per project, in the order of the index page.
+# A project with draft: true in its front matter is listed as "in preparation" and not published.
+projects:
+  - report
+  - plan

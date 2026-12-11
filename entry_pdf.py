@@ -6,14 +6,20 @@
 The long version of an entry goes into a PDF linked from a short entry, e.g.
   python3 entry_pdf.py content/dev-updates/ltrac_smr_2026-11-15.full.md "## 15 November 2026" \
       content/dev-updates/media content/dev-updates/media/ltrac_smr_2026-11-15.pdf "LTRAC and the adviser"
+
+Commit hashes link to `commits:` in the front matter of the file, or else of the index.md
+next to it. Needs Chrome or Chromium: the first of CHROME (an environment variable),
+google-chrome, chromium, chromium-browser, and Google Chrome.app on a Mac.
 """
 import html
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 
+import yaml
 from markdown_it import MarkdownIt
 
 src, head, media, out, title = sys.argv[1:6]
@@ -23,7 +29,19 @@ i = text.index(head)
 j = text.find('\n## ', i + len(head))
 body = text[i:j if j > 0 else len(text)]
 body = re.sub(r'^## [^\n]*\n', '', body)                     # the title replaces the date heading
-COMMIT = 'https://github.com/ITA-Solar/Dispatch-Bifrost/commit/'
+
+
+def front(path):
+    m = re.match(r'---\n(.*?)\n---\n', open(path, encoding='utf-8').read(), re.S) if os.path.isfile(path) else None
+    return (yaml.safe_load(m.group(1)) or {}) if m else {}
+
+
+COMMIT = front(src).get('commits') or front(os.path.join(os.path.dirname(src), 'index.md')).get('commits')
+MAC = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+CHROME = next((c for c in (os.environ.get('CHROME'), *map(shutil.which, ('google-chrome', 'chromium', 'chromium-browser')),
+                           MAC if os.path.exists(MAC) else None) if c), None)
+if not CHROME:
+    sys.exit('entry_pdf: no Chrome or Chromium found; set CHROME to its path')
 md = MarkdownIt('commonmark', {'html': True}).enable('table')
 fig = [0]
 
@@ -60,7 +78,7 @@ for k, chunk in enumerate(re.split(r'```compare\n(.*?)```', body, flags=re.S)):
     parts.append(md.render(chunk))
 doc = ''.join(parts)
 doc = re.sub(r'(<a\b[^>]*>)?<code>([0-9a-f]{7,40})</code>',
-             lambda m: m.group(0) if m.group(1) else f'<a href="{COMMIT}{m.group(2)}"><code>{m.group(2)}</code></a>',
+             lambda m: m.group(0) if m.group(1) or not COMMIT else f'<a href="{COMMIT}{m.group(2)}"><code>{m.group(2)}</code></a>',
              doc)
 page = f"""<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(title)}</title><style>
 @page {{ size: A4; margin: 18mm 17mm 20mm 17mm; }}
@@ -84,7 +102,7 @@ th, td {{ border-bottom: 1px solid #ddd; padding: 3pt 6pt; text-align: left; ver
 with tempfile.TemporaryDirectory() as tmp:
     h = os.path.join(tmp, 'entry.html')
     open(h, 'w', encoding='utf-8').write(page)
-    subprocess.run(['google-chrome', '--headless', '--disable-gpu', '--no-sandbox', '--allow-file-access-from-files',
+    subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-sandbox', '--allow-file-access-from-files',
                     '--no-pdf-header-footer', f'--print-to-pdf={out}', f'file://{h}'],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 print('wrote', out, f'({fig[0]} figures)')
