@@ -613,6 +613,14 @@
     });
   }
 
+  // ------------------------------------------------------------------ credit
+  // A site made from this generator says where the theme and the idea come from, in a
+  // small line under its footer; at home, on m1kol4j.github.io, the line is left out.
+  const HOME = 'm1kol4j.github.io', SOURCE = 'https://github.com/M1kol4j/M1kol4j.github.io';
+  if (location.hostname.toLowerCase() !== HOME)
+    for (const foot of $$('.foot'))
+      foot.append(el('span', { class: 'credit' }, 'Theme and idea: ', el('a', { href: SOURCE }, 'M1kol4j')));
+
   if (document.body.dataset.page === 'project') projectPage();
   else if (document.body.dataset.page === 'index') indexPage();
 })();
