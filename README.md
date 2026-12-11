@@ -35,6 +35,7 @@ only this generator and ciphertext.
 git clone --single-branch https://github.com/M1kol4j/M1kol4j.github.io.git results
 cd results
 git remote set-url origin git@github.com:<user>/<repository>.git
+git remote set-branches origin '*'        # follow gh-pages too, once make publish makes it
 git push -u origin master
 ```
 
